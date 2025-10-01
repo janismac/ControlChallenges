@@ -3,12 +3,9 @@ if (typeof Models === 'undefined') var Models = {};
 
 Models.Vehicle = function(params)
 {
-    var nVars = Object.keys(this.vars).length;
-    for(var i = 0; i < nVars; i++)
-    {
-        var key = Object.keys(this.vars)[i];
-        this[key] = (typeof params[key] == 'undefined')?this.vars[key]:params[key];
-    }
+    Object.keys(this.vars).forEach(key => {
+      this[key] = (typeof params[key] === 'undefined') ? this.vars[key] : params[key];
+    });
     this.updateLidarPoints();
 }
 
@@ -38,12 +35,11 @@ Models.Vehicle.prototype.vars =
 
 Models.Vehicle.prototype.updateLidarPoints = function ()
 {
-    this.lidarPoints = [];
-    for (var i = 0; i < this.lidarDirections.length; i++) {
-        var lidarPoint = this.lineSearch(this.x,this.y,this.heading + this.lidarDirections[i]);
-        lidarPoint.direction = this.lidarDirections[i];
-        this.lidarPoints.push(lidarPoint);
-    };
+    this.lidarPoints = this.lidarDirections.map(direction => {
+      const lidarPoint = this.lineSearch(this.x, this.y, this.heading + direction); 
+      lidarPoint.direction = direction;
+      return lidarPoint;
+    });
 }
 
 Models.Vehicle.prototype.simulate = function (dt, controlFunc)
